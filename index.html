@@ -1,153 +1,621 @@
 <!DOCTYPE html>
-<html lang="my"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>မြန်မာထီ ဆုမဲစစ်ဆေးရေး စနစ်</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>body{font-family:'Pyidaungsu','Inter','Myanmar Text',sans-serif}</style></head>
-<body class="bg-gradient-to-br from-slate-50 to-emerald-50 min-h-screen text-slate-800">
-<div id="gate" class="min-h-screen flex items-center justify-center px-4">
- <div class="bg-white rounded-3xl p-8 shadow-xl shadow-slate-100 border border-slate-100 w-full max-w-sm text-center">
-  <div class="inline-flex items-center justify-center bg-emerald-600 text-white w-16 h-16 rounded-2xl shadow-lg shadow-emerald-200 mb-3 text-2xl"><i class="fa-solid fa-key"></i></div>
-  <h1 class="text-xl font-bold text-slate-900">ဝင်ရောက်ရန် Key ထည့်ပါ</h1>
-  <p id="gmsg" class="text-sm text-slate-500 mt-2">ခဏစောင့်ပါ...</p>
-  <form id="gform" class="hidden mt-4 space-y-3" onsubmit="login(event)">
-   <input id="gk" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
-   <button class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md shadow-emerald-200">ဝင်မည်</button>
-  </form>
-  <p class="text-xs text-slate-400 mt-4">Key မရှိပါက ဆိုင်ရှင်ထံ တောင်းခံပါ</p>
- </div>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ထီရောင်းမှတ်တမ်း</title>
+<meta name="theme-color" content="#0d3b31">
+<style>
+:root{--bg:#edf1ee;--card:#fff;--ink:#10201c;--mut:#5d716b;--line:#dce5e0;--field:#f5f8f6;--gr:#0d3b31;--gr2:#17594a;--gold:#c9a13b;--gold2:#f3da86;--gk:#3a2b00;--acc:#a8262d;--ok:#1f7a55;--link:#0d6b57;--sh:0 1px 2px rgba(16,32,28,.06),0 10px 28px rgba(16,32,28,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#07130f;--card:#10231d;--ink:#e9f3ef;--mut:#8ba39b;--line:#203a32;--field:#0b1b16;--gr:#0a2c25;--gr2:#12493d;--acc:#ef6b72;--ok:#4cc58f;--link:#f3da86;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans Myanmar","Myanmar Text","Padauk","Pyidaungsu",system-ui,sans-serif;padding-bottom:70px}
+.hero{background:radial-gradient(circle at 88% -10%,rgba(243,218,134,.24),transparent 55%),linear-gradient(165deg,#17594a,#082a22 88%);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 16px 74px;border-radius:0 0 30px 30px}
+.in{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{border:0;cursor:pointer;font-family:inherit;width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--gk);display:grid;place-items:center;font-weight:800;font-size:1.25rem;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+h1{font-size:1.4rem;margin:0;line-height:1.35;font-weight:700}
+.brand p{margin:0;font-size:.85rem;color:rgba(255,255,255,.72)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.stats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:9px 6px;text-align:center}
+.stats b{display:block;font-size:1.5rem;line-height:1.25;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stats span{font-size:.76rem;color:rgba(255,255,255,.78)}
+.wrap{max-width:760px;margin:-48px auto 0;padding:0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:14px;box-shadow:var(--sh)}
+.tabs button{border:0;background:transparent;border-radius:12px;padding:11px 6px;font-weight:700;cursor:pointer;min-height:48px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,var(--gr2),var(--gr));color:var(--gold2)}
+.bd{display:inline-block;min-width:24px;padding:0 7px;border-radius:12px;background:var(--gold2);color:var(--gk);font-size:.8rem;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+h2{font-size:1.05rem;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+h2::before,summary span::before{content:"";width:4px;height:18px;border-radius:2px;background:linear-gradient(var(--gold2),var(--gold))}
+label{display:block;font-size:.85rem;color:var(--mut);margin:12px 0 5px;font-weight:600}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=tel],select{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);min-height:50px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid rgba(201,161,59,.55);outline-offset:1px;border-color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:1.5px solid var(--line);background:var(--field);border-radius:14px;padding:9px 4px;cursor:pointer;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.4}
+.seg b{font-size:.9rem}.seg small{font-size:.72rem;color:var(--mut)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--gr2),var(--gr));border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px rgba(201,161,59,.3)}
+.seg button[aria-pressed=true] small{color:var(--gold2)}
+.tkrow{display:grid;grid-template-columns:90px 1fr;gap:10px}
+.num{font-size:1.45rem;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;text-align:center}
+.hide{display:none!important}
+.pv{margin:14px 0 2px;padding:10px;border:1.5px dashed var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;min-height:56px;align-items:center;max-height:230px;overflow-y:auto}
+.tot{flex-basis:100%;font-weight:700;font-size:.92rem;color:var(--link)}
+.tk{display:inline-flex;align-items:stretch;background:linear-gradient(135deg,#f6dd88,#d7a936);color:#3a2b00;border-radius:9px;font-weight:700;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 6px rgba(120,86,0,.25)}
+.tk b{padding:2px 10px;background:rgba(58,43,0,.14);font-size:.98rem;border-right:1.5px dashed rgba(58,43,0,.35)}
+.tk span{padding:2px 11px;letter-spacing:.1em;font-variant-numeric:tabular-nums;font-size:.98rem}
+.tk::before,.tk::after{content:"";position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--card);transform:translateY(-50%)}
+.tk::before{left:-3.5px}.tk::after{right:-3.5px}
+.tk .rm{border:0;background:rgba(58,43,0,.18);color:inherit;padding:0 9px;cursor:pointer;font-size:.8rem}
+.btn{border:1px solid rgba(201,161,59,.55);border-radius:13px;padding:12px 16px;background:linear-gradient(180deg,var(--gr2),var(--gr));color:var(--gold2);font-weight:700;cursor:pointer;min-height:52px;box-shadow:0 6px 16px rgba(13,59,49,.25)}
+.btn:active{transform:translateY(1px)}
+.btn.w{width:100%;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:600}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--gk);border-color:transparent}
+.btn.danger{color:var(--acc)}
+.cntrow{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}
+.step{border:1.5px solid var(--line);background:var(--field);border-radius:12px;font-size:1.5rem;cursor:pointer;min-height:50px}
+.mx{background:none;border:0;color:var(--link);text-decoration:underline;cursor:pointer;font-size:.85rem;padding:8px 0}
+.chk1{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--ink);font-size:.92rem;font-weight:400}
+.chk1 input{width:20px;height:20px;accent-color:var(--gr2)}
+.bar{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.cnt{color:var(--mut);font-size:.86rem;margin:10px 0 0}
+details.card{padding:0}
+summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;font-weight:700;border-radius:18px}
+summary::-webkit-details-marker{display:none}
+summary span{display:flex;align-items:center;gap:8px}
+summary::after{content:"▾";color:var(--gold);transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+.xin{padding:0 16px 16px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chk label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:.93rem;font-weight:500;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--gr2)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 6px 8px;font-weight:700}
+.dh small{color:var(--mut);font-weight:500;font-size:.84rem}
+.sale{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px;margin-bottom:12px;box-shadow:var(--sh)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dt{font-size:.82rem;color:var(--mut);font-weight:600;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:1px 12px}
+.cn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--gk);border-radius:999px;padding:1px 14px;font-size:.85rem;font-weight:700}
+.cn b{font-size:1.15rem;margin-right:3px;font-variant-numeric:tabular-nums}
+.nm{font-size:1.12rem;font-weight:700;margin-top:8px;line-height:1.4;overflow-wrap:anywhere}
+.nm.no{color:var(--mut);font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:.9rem}
+.meta a{color:var(--link);font-weight:600;text-decoration:none}
+.perf{position:relative;margin:12px -16px;border-top:2px dashed var(--line)}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-10px}.perf::after{right:-10px}
+.tks{display:flex;flex-wrap:wrap;gap:7px}
+.more{border:0;background:none;color:var(--link);font-weight:600;cursor:pointer;padding:8px 0 0;font-size:.88rem}
+.act{display:flex;justify-content:flex-end;margin-top:2px}
+.del{border:0;background:transparent;color:var(--acc);font-size:.84rem;cursor:pointer;padding:8px 4px;min-height:40px}
+.ov{position:fixed;inset:0;background:rgba(4,16,12,.62);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;z-index:60}
+.ov .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ov p{font-size:1.15rem;font-weight:700;margin:0 0 14px}
+.ov img{width:100%;height:auto;display:block;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--line)}
+.ov .btn{margin-top:14px}
+.vip{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--field);margin-bottom:4px}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 12px;background:var(--line);color:var(--mut)}
+.pill.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--gk)}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.vrow input{text-transform:uppercase;letter-spacing:.04em}
+.vrow .btn{min-height:50px;padding:0 18px}
+.vinfo{font-size:.9rem;color:var(--mut);margin:8px 0 0}
+.vtag{font-size:.7rem;font-weight:800;vertical-align:middle;margin-left:8px;padding:1px 9px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--gk)}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;color:var(--mut);padding:28px 16px;text-align:center}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;width:max-content;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:50;font-weight:600}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:var(--ok);color:#fff}
+#toast.err{background:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){#toast,summary::after{transition:none}}
+.wsum{font-weight:700;margin:14px 0 4px;color:var(--link)}
+.wn{font-size:.88rem;color:var(--mut);margin:8px 0 0}
+.win{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(243,218,134,.22),transparent);border-radius:14px;padding:12px;margin-top:10px}
+.win .wh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.win .wh a{color:var(--link);font-weight:600}
+.win .wm{font-size:.82rem;color:var(--mut)}
+.win .wp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.win .wp i{font-style:normal;background:var(--gold2);color:var(--gk);border-radius:12px;padding:1px 10px;font-size:.82rem;font-weight:700}
+.dh[data-d]{cursor:pointer;user-select:none}
+.dh[data-d]:focus-visible{outline:3px solid rgba(201,161,59,.55);outline-offset:1px;border-radius:8px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="brand"><button type="button" class="mark" id="logo" aria-label="ရေးသားသူ ကြည့်ရန်">ထီ</button><div><h1>ထီရောင်းမှတ်တမ်း<span class="vtag hide" id="vtag">VIP</span></h1><p>ရောင်းသမျှ မှတ်သား၊ Excel ထုတ်ယူ</p></div></div>
+  <div class="stats">
+    <div><b id="s1">0</b><span>ယနေ့ ရောင်းချ</span></div>
+    <div><b id="s2">0</b><span>စုစုပေါင်း စောင်</span></div>
+    <div><b id="s3">0</b><span>အရောင်း (ဦးရေ)</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tb1" aria-selected="true">ရောင်းမည်</button>
+  <button type="button" role="tab" id="tb2" aria-selected="false">မှတ်တမ်းကြည့်မည် <span id="bd" class="bd">0</span></button>
 </div>
-<div id="app" class="hidden max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
-<header class="text-center">
- <div class="inline-flex items-center justify-center bg-emerald-600 text-white w-16 h-16 rounded-2xl shadow-lg shadow-emerald-200 mb-3 text-2xl"><i class="fa-solid fa-ticket"></i></div>
- <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">ထီဆိုင် ဆုမဲစစ်ဆေးရေး စနစ်</h1>
- <p class="text-slate-500 text-sm mt-1">ထီနံပါတ် ရိုက်ထည့်ပြီး ပေါက်/မပေါက် လွယ်ကူစွာ စစ်ဆေးပါ</p>
-</header>
 
-<div id="hl" class="hidden bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 rounded-3xl p-6 text-center shadow-xl shadow-amber-200 border border-amber-300">
- <p class="text-sm font-semibold"><i class="fa-solid fa-star"></i> ယခုလ <i class="fa-solid fa-star"></i></p>
- <p id="hn" class="text-2xl sm:text-4xl font-bold mt-1"></p>
- <p id="hs" class="text-sm mt-2 font-semibold"></p>
-</div>
+<section class="card" id="pg1">
+  <h2>အရောင်းအသစ်</h2>
+  <div class="g2">
+    <div><label for="round">ကြိမ်မြောက်</label><input type="text" id="round" inputmode="numeric" placeholder="ဥပမာ - 120" autocomplete="off"></div>
+    <div><label for="phone">ဖုန်းနံပါတ်</label><input type="tel" id="phone" placeholder="09..." autocomplete="off"></div>
+  </div>
+  <label for="name">အမည်</label>
+  <input type="text" id="name" autocomplete="off">
 
-<section class="bg-white rounded-3xl p-6 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-3"><i class="fa-solid fa-calendar-check text-emerald-600"></i> ထီဖွင့်ပွဲ အကြိမ်ရေ ရွေးပါ</h2>
- <select id="sel" onchange="pick()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-bold"><option>ဖတ်နေသည်...</option></select>
- <p class="text-xs text-slate-400 mt-2">"အကြိမ်အားလုံး" ဆိုလျှင် တစ်နှစ်စာလုံး ရှာပေးပါမည် (ဖတ်ရန် အချိန်ယူနိုင်သည်)။</p>
+  <label>ဘယ်လိုရောင်းမလဲ</label>
+  <div class="seg" id="seg">
+    <button type="button" data-m="1" aria-pressed="true"><b>အက္ခရာမတူ</b><small>ဂဏန်းတူ</small></button>
+    <button type="button" data-m="2" aria-pressed="false"><b>အက္ခရာတူ</b><small>နောက်ဆုံးဂဏန်းမတူ</small></button>
+    <button type="button" data-m="3" aria-pressed="false"><b>ကိုယ်တိုင်</b><small>ထည့်မည်</small></button>
+  </div>
+
+  <label id="l1lab" for="n1">စတင်မည့် အက္ခရာ နှင့် ဂဏန်း ၆ လုံး</label>
+  <div class="tkrow">
+    <select id="l1" aria-label="အက္ခရာ"></select>
+    <input type="text" id="n1" class="num" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="off" aria-label="ဂဏန်း ၆ လုံး">
+  </div>
+
+  <div id="cbox">
+    <label for="count">ဘယ်နှစ်စောင် ထိုးမလဲ <span id="cmax"></span></label>
+    <div class="cntrow">
+      <button type="button" class="step" id="cm" aria-label="လျှော့">−</button>
+      <input type="text" id="count" class="num" inputmode="numeric" maxlength="3" value="2" aria-label="စောင်ရေ">
+      <button type="button" class="step" id="cp" aria-label="တိုး">+</button>
+    </div>
+    <button type="button" class="mx" id="cmaxb">အများဆုံး ထည့်မည်</button>
+    <label class="chk1 hide" id="z0box"><input type="checkbox" id="z0" checked> နောက်ဆုံးဂဏန်း ၀ (အငယ်ဆုံး) မှ စမည်</label>
+  </div>
+  <button type="button" class="btn ghost w hide" id="add">+ ဒီစောင် ထည့်မည်</button>
+
+  <div class="pv" id="pv" aria-live="polite"></div>
+  <button class="btn w" id="save" type="button">သိမ်းမည်</button>
 </section>
 
-<section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-4"><i class="fa-solid fa-barcode text-emerald-600"></i> ထီနံပါတ် ရိုက်ထည့်ပါ</h2>
- <div class="relative">
-  <i class="fa-solid fa-hashtag absolute left-4 top-5 text-slate-400"></i>
-  <input id="s" placeholder="ဥပမာ - က-၅၁၄၂၃၄" onkeydown="if(event.key==='Enter')one()" class="w-full pl-12 pr-28 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white shadow-inner">
-  <button onclick="one()" class="absolute right-2 top-2 bottom-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 rounded-xl shadow-md shadow-emerald-200">စစ်မည် <i class="fa-solid fa-arrow-right"></i></button>
+<div id="pg2" class="hide">
+  <section class="card">
+    <div class="bar">
+      <input type="text" id="q" placeholder="ရှာရန် (အမည် / ဖုန်း / ထီ / ရက်စွဲ)" aria-label="ရှာရန်">
+      <select id="fr" aria-label="ကြိမ်မြောက် စစ်ထုတ်ရန်"></select>
+    </div>
+    <p class="cnt" id="cnt"></p>
+  </section>
+
+  <details class="card" id="wcard">
+ <summary><span>ပေါက်/မပေါက် စစ်ရန်</span></summary>
+ <div class="xin">
+ <p class="cnt">အပေါ်က ကြိမ်မြောက်ကို ရွေးပြီး ရောင်းထားသော ထီတွေ ပေါက်/မပေါက် တိုက်စစ်ပါ။ "ကြိမ်အားလုံး" ဆိုလျှင် မှတ်ထားသော ကြိမ်တိုင်း စစ်ပါမည်။</p>
+ <div id="wlock">
+  <label for="wkey">Access Key</label>
+  <div class="vrow"><input type="text" id="wkey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="btn" id="wgo">ဖွင့်မည်</button></div>
+  <p class="cnt">ပေါက်/မပေါက် စစ်ရန် Key လိုအပ်သည်</p>
  </div>
- <p class="text-xs text-slate-400 mt-2">ထီအပြည့်အစုံ ရိုက်ပါ။ မြန်မာ/အင်္ဂလိပ် ဂဏန်း နှစ်မျိုးလုံး ရပြီး "-" ထည့်/မထည့် ရပါသည်။</p>
-</section>
-
-<div id="res" class="hidden"></div>
-
-<section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-1"><i class="fa-solid fa-file-excel text-emerald-600"></i> ဖိုင်လိုက် စစ်ရန် (.xlsx / .csv / .txt)</h2>
- <p class="text-xs text-slate-400 mb-3">ပထမကော်လံတွင် ထီနံပါတ်အပြည့်အစုံများ ထားပါ</p>
- <input type="file" id="f" accept=".xlsx,.xls,.csv,.txt" class="block w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white">
- <div id="sum" class="mt-4"></div>
- <div class="overflow-x-auto"><table id="t" class="w-full text-left text-sm"></table></div>
-</section>
-
-<section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-  <h2 class="text-lg font-bold"><i class="fa-solid fa-clipboard-list text-emerald-600"></i> ပေါက်မဲစာရင်း (<span id="lc">0</span>)</h2>
-  <input id="lq" oninput="list()" placeholder="နံပါတ်ရှာရန်..." class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+ <div id="wopen" class="hide">
+  <button class="btn gold w" id="wchk" type="button">ပေါက်/မပေါက် စစ်မည်</button>
+  <button class="btn ghost w" id="wout" type="button">Key ဖယ်မည်</button>
  </div>
- <div class="overflow-x-auto"><table id="lt" class="w-full text-left text-sm"></table></div>
- <p class="text-xs text-slate-400 mt-2">အတန်း ၃၀၀ အထိသာ ပြထားသည် - နံပါတ်ရှာ၍ ကြည့်ပါ။ ရှေ့ဂဏန်းသာပါသော စာရင်းသည် ထိုဂဏန်းဖြင့်စသော ထီအားလုံး ပေါက်ပါသည်။</p>
-</section>
+ <div id="wres" aria-live="polite"></div>
+ </div>
+</details>
+<details class="card">
+    <summary><span>Excel ထုတ်ယူရန်</span></summary>
+    <div class="xin">
+      <div class="vip">
+        <div class="vh"><b>VIP အသုံးပြုခွင့်</b><span id="vst" class="pill">လော့ခ်ချထားသည်</span></div>
+        <div id="vlock">
+          <label for="vkey">Access Key</label>
+          <div class="vrow"><input type="text" id="vkey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXX-YYYYMMDD-XXXXXXXX"><button type="button" class="btn" id="vgo">ဖွင့်မည်</button></div>
+        </div>
+        <div id="vok" class="hide"><p class="vinfo" id="vinfo"></p><button type="button" class="btn ghost w" id="vout">Key ဖယ်မည်</button></div>
+      </div>
+      <label>ထည့်မည့် ကော်လံများ</label>
+      <div class="chk" id="cols">
+        <label><input type="checkbox" class="col" value="no" checked>စဉ်</label>
+        <label><input type="checkbox" class="col" value="t" checked>ထီလက်မှတ်</label>
+        <label><input type="checkbox" class="col" value="name" checked>အမည်</label>
+        <label><input type="checkbox" class="col" value="phone" checked>ဖုန်းနံပါတ်</label>
+        <label><input type="checkbox" class="col" value="round" checked>ကြိမ်မြောက်</label>
+        <label><input type="checkbox" class="col" value="date" checked>ရက်စွဲ</label>
+      </div>
+      <div class="g2">
+        <button class="btn ghost" type="button" id="p2">စဉ် + ထီလက်မှတ်ပဲ</button>
+        <button class="btn ghost" type="button" id="p5">အားလုံး</button>
+      </div>
+      <label for="xr">ထုတ်မည့် ကြိမ်မြောက်</label>
+      <select id="xr"></select>
+      <button class="btn gold w" id="exp" type="button">Excel (.xlsx) ထုတ်မည်</button>
+      <button class="btn ghost danger w" id="clr" type="button">မှတ်တမ်းအားလုံး ဖျက်မည်</button>
+    </div>
+  </details>
+
+  <div id="list"></div>
 </div>
+</div>
+<div class="ov hide" id="about" role="dialog" aria-modal="true" aria-label="ရေးသားသူ">
+  <div class="box">
+    <p>ကိုကြွယ်ရေးသားသည်။</p>
+    <img alt="" src="data:image/jpeg;base64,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">
+    <button type="button" class="btn w" id="aboutx">ပိတ်မည်</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
 <script>
-const MM='၀၁၂၃၄၅၆၇၈၉';
-const key=s=>String(s??'').replace(/[၀-၉]/g,c=>MM.indexOf(c)).replace(/[\s\-\/.]/g,'').toUpperCase();
-const amt=p=>+String(p).replace(/[၀-၉]/g,c=>MM.indexOf(c)).replace(/\D/g,'')||0;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const C={}; // draw -> {items, idx}
-let draws=[];
-async function load(d){
- if(C[d])return;
- const r=await fetch(`draw-${d}.json?t=${Date.now()}`);if(!r.ok)throw new Error(d);
- const items=(await r.json()).items,idx=new Map();
- items.forEach(x=>{const k=key(x[0]);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(x)});
- C[d]={items,idx};
-}
-const toMM=n=>String(n).replace(/\d/g,d=>MM[d]);
-const sel_=()=>sel.value==='all'?draws:[+sel.value];
-async function ensure(){const l=sel_();await Promise.all(l.map(load));return l}
-function find(k,l){const out=[],L=/^[က-အ]\d/.test(k)?1:0;if(!L)return out;
- for(const d of l){const c=C[d];if(!c)continue;
-  for(let n=L+1;n<=k.length;n++){const m=c.idx.get(k.slice(0,n));if(m)m.forEach(x=>out.push({d,n:x[0],p:x[1],full:n===k.length,dg:n-L}))}}
- return out.sort((a,b)=>amt(b.p)-amt(a.p))}
-async function pick(){lc.textContent='...';try{await ensure()}catch(e){lt.innerHTML='<tr><td class="p-4 text-rose-500">ဖိုင်ဖတ်မရပါ</td></tr>';return}res.className='hidden';list();
- hs.textContent=sel.value==='all'?'အကြိမ်အားလုံးကို စစ်ဆေးနေသည်':(sel.value==draws[0]?'':`ယခု ရွေးထားသည် - (${toMM(sel.value)}) ကြိမ်မြောက်`)}
-function list(){const l=sel_(),q=key(lq.value);let r=[];
- l.forEach(d=>C[d]&&C[d].items.forEach(x=>{if(!q||key(x[0]).includes(q))r.push({d,n:x[0],p:x[1]})}));
- r.sort((a,b)=>amt(b.p)-amt(a.p)||b.d-a.d);lc.textContent=r.length;
- lt.innerHTML='<tr class="text-slate-400 text-xs border-b"><th class="p-2">စဉ်</th><th class="p-2">ထီဂဏန်း</th><th class="p-2">ဆုအမျိုးအစား</th><th class="p-2">အကြိမ်ရေ</th></tr>'+
- (r.slice(0,300).map((x,i)=>`<tr class="border-b border-slate-100"><td class="p-2 text-slate-400">${i+1}</td><td class="p-2 font-mono font-bold">${esc(x.n)}</td><td class="p-2"><span class="px-2.5 py-1 rounded-full text-xs bg-emerald-100 text-emerald-800">${esc(x.p)}</span></td><td class="p-2 font-semibold">${x.d}</td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-slate-400">စာရင်းမရှိသေးပါ</td></tr>')}
-(async()=>{
- try{const r=await fetch('index.json?t='+Date.now());if(!r.ok)throw 0;draws=(await r.json()).draws.sort((a,b)=>b-a)}catch(e){sel.innerHTML='<option>စာရင်း မရှိသေးပါ</option>';return}
- sel.innerHTML=draws.map((d,i)=>`<option value="${d}">အကြိမ် ${d}${i?'':' (နောက်ဆုံး)'}</option>`).join('')+'<option value="all">အကြိမ်အားလုံး</option>';
- hn.textContent=`(${toMM(draws[0])}) ကြိမ်မြောက် ထီပေါက်စဉ်`;hl.classList.remove('hidden');
- pick()})();
-async function one(){
- const raw=s.value.trim(),k=key(raw);if(!k)return;
- if(!/^[က-အ]\d+$/.test(k))return alert('ဗျည်း (က-အ) တစ်လုံးနှင့် ဂဏန်း အပြည့်အစုံ ရိုက်ပါ (ဥပမာ က-၅၁၄၂၃၄)');
- let l;try{l=await ensure()}catch(e){return alert('စာရင်းဖတ်မရပါ')}
- const m=find(k,l),r=document.getElementById('res');r.className='';
- r.innerHTML=m.length?`<div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-200 flex items-center gap-4">
-  <div class="w-16 h-16 bg-white text-emerald-600 rounded-2xl flex items-center justify-center text-3xl shrink-0"><i class="fa-solid fa-trophy"></i></div>
-  <div><p class="text-2xl font-bold">🎉 ဂုဏ်ယူပါတယ်! ဆုပေါက်ပါသည်</p>${m.map(x=>`<p class="mt-1 text-lg">အကြိမ် ${x.d} - <b>${esc(x.p)}</b> <span class="text-emerald-100 text-sm">(${esc(x.n)} - ${x.full?'အပြည့်အစုံတူ':'အက္ခရာနှင့် ရှေ့ဂဏန်း '+x.dg+' လုံးတူ'})</span></p>`).join('')}</div></div>`
- :`<div class="bg-white border border-rose-200 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-100 flex items-center gap-4">
-  <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center text-3xl shrink-0"><i class="fa-regular fa-face-frown"></i></div>
-  <div><p class="text-xl font-bold">မပေါက်ပါ</p><p class="text-slate-500 text-sm mt-1"><span class="font-mono">${esc(raw)}</span> သည် ရွေးထားသော အကြိမ်တွင် မတွေ့ပါ။</p></div></div>`;
-}
-f.onchange=async e=>{const file=e.target.files[0];if(!file)return;let nums,l;
- try{l=await ensure();
- if(/\.txt$/i.test(file.name))nums=(await file.text()).split(/[\n,;]+/);
- else{const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});nums=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}).map(r=>r[0])}}
- catch(err){return alert('ဖိုင်/စာရင်း ဖတ်မရပါ')}
- nums=nums.map(x=>String(x??'').trim()).filter(Boolean);
- if(nums.length&&/number|နံပါတ်|ထီ/i.test(nums[0]))nums.shift();
- const rows=nums.map(n=>({n,m:find(key(n),l)})).sort((a,b)=>amt(b.m[0]?.p)-amt(a.m[0]?.p)),w=rows.filter(r=>r.m.length).length;
- sum.innerHTML=`<div class="rounded-2xl p-4 ${w?'bg-emerald-50 text-emerald-800':'bg-slate-50 text-slate-600'} font-bold">စုစုပေါင်း ${rows.length} စောင် - ပေါက် ${w} စောင်</div>`;
- t.innerHTML='<tr class="text-slate-400 text-xs border-b"><th class="p-2">နံပါတ်</th><th class="p-2">ရလဒ်</th></tr>'+rows.map(r=>
- `<tr class="${r.m.length?'bg-emerald-50 font-semibold':''} border-b border-slate-100"><td class="p-2 font-mono">${esc(r.n)}</td><td class="p-2">${r.m.length?r.m.map(x=>'🎉 အကြိမ် '+x.d+' - '+esc(x.p)).join('<br>'):'<span class="text-slate-400">မပေါက်</span>'}</td></tr>`).join('')};
+const $=id=>document.getElementById(id);
+const LET='ကခဂဃငစဆဇဈညဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအ'.split('');
+const KEY='lottery_sales_v1';
+let recs=[],mode=1;
+try{recs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){recs=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){toast('ဤ browser တွင် သိမ်း၍မရပါ')}}
+function toast(m,k){const t=$('toast');t.textContent=m;t.className='on '+(k||'');clearTimeout(toast.h);toast.h=setTimeout(()=>{t.className=''},3200)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function dig(s){return String(s).replace(/[၀-၉]/g,c=>c.charCodeAt(0)-0x1040)}
+function onlyDig(el){const v=dig(el.value).replace(/\D/g,'');if(v!==el.value)el.value=v}
 
-// ---- Login key gate ----
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-async function kdf(secret,saltHex){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveBits']);
- return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(saltHex),iterations:100000},k,256))}
-async function verify(k,list){
- k=String(k).toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==12)return 'bad';
- const e=list.find(x=>x.i===k.slice(0,4));if(!e)return 'bad';
- if(e.e&&new Date(e.e+'T23:59:59')<new Date())return 'exp';
- return (await kdf(k.slice(4),e.s))===e.h?'ok':'bad'}
-let KL=[];
-const openApp=()=>{gate.classList.add('hidden');app.classList.remove('hidden')};
-const gerr=m=>{gmsg.textContent=m;gmsg.className='text-sm text-rose-600 mt-2 font-semibold'};
-async function login(ev){ev.preventDefault();gmsg.className='text-sm text-slate-500 mt-2';gmsg.textContent='စစ်ဆေးနေသည်...';
- const r=await verify(gk.value,KL);
- if(r==='ok'){localStorage.setItem('lk',gk.value);openApp()}else gerr(r==='exp'?'Key သက်တမ်းကုန်ပြီးပါပြီ':'Key မမှန်ပါ')}
-(async()=>{
- let res=null;try{res=await fetch('keys.json?t='+Date.now(),{cache:'no-store'})}catch(e){}
- const saved=localStorage.getItem('lk');
- if(res&&res.status===404)return openApp();               // keys.json မရှိ = Login မလို
- if(!res||!res.ok){if(saved)return openApp();return gerr('ချိတ်ဆက်၍မရပါ - အင်တာနက် စစ်ပါ')}
- try{KL=(await res.json()).keys||[]}catch(e){KL=[]}
- if(!KL.length)return openApp();
- if(saved){const r=await verify(saved,KL);if(r==='ok')return openApp();localStorage.removeItem('lk');
-  gform.classList.remove('hidden');return gerr(r==='exp'?'Key သက်တမ်းကုန်ပြီးပါပြီ - Key အသစ် တောင်းပါ':'Key ပိတ်ထားပါသည် - ဆိုင်ရှင်ထံ မေးပါ')}
- gmsg.textContent='Key ရိုက်ထည့်ပါ';gform.classList.remove('hidden')})();
-</script></body></html>
+const opts=LET.map(c=>`<option>${c}</option>`).join('');
+$('l1').innerHTML=opts;
+let staged=[];
+try{const s=localStorage.getItem('lottery_last');if(s){const o=JSON.parse(s);$('round').value=o.round||'';if(o.l1)$('l1').value=o.l1}}catch(e){}
+
+function mode2Base(){const n=$('n1').value;if(n.length!==6)return 0;return $('z0').checked?parseInt(n.slice(0,5)+'0'):parseInt(n)}
+function maxCount(){return mode===1?LET.length-LET.indexOf($('l1').value):Math.min(100,1000000-mode2Base())}
+function getCount(){return Math.min(maxCount(),Math.max(1,parseInt($('count').value)||1))}
+function fixCount(){$('count').value=getCount();$('cmax').textContent='(အများဆုံး '+maxCount()+')'}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
+  $('cbox').classList.toggle('hide',m===3);
+  $('add').classList.toggle('hide',m!==3);
+  $('z0box').classList.toggle('hide',m!==2);
+  $('l1lab').textContent=m===1?'စတင်မည့် အက္ခရာ နှင့် ဂဏန်း ၆ လုံး':'အက္ခရာ နှင့် ဂဏန်း ၆ လုံး';
+  fixCount();pv();
+}
+function calc(){
+  const n=$('n1').value,a=$('l1').value;
+  if(mode===3){const o=staged.slice();if(n.length===6)o.push([a,n]);return o}
+  if(n.length!==6)return [];
+  const c=getCount(),o=[];
+  if(mode===1){const i=LET.indexOf(a);for(let k=0;k<c;k++)o.push([LET[i+k],n])}
+  else{const b=mode2Base();for(let k=0;k<c;k++)o.push([a,String(b+k).padStart(6,'0')])}
+  return o;
+}
+function tkHTML(a,n,x){return `<span class="tk sm"><b>${a}</b><span>${n}</span>${x!=null?`<button type="button" class="rm" data-x="${x}" aria-label="ဖယ်မည်">✕</button>`:''}</span>`}
+function pv(){
+  const o=calc();
+  if(!o.length){$('pv').innerHTML='<span style="color:var(--mut);font-size:.9rem">'+(mode===3?'အက္ခရာရွေး၊ ဂဏန်း ၆ လုံးရိုက်ပြီး + နှိပ်ပါ':'ဂဏန်း ၆ လုံး ရိုက်ထည့်ပါ')+'</span>';return}
+  $('pv').innerHTML='<div class="tot">'+o.length+' စောင်</div>'+o.map((x,i)=>tkHTML(x[0],x[1],mode===3&&i<staged.length?i:null)).join('');
+}
+function addOne(){
+  const n=$('n1').value;
+  if(n.length!==6){toast('ဂဏန်း ၆ လုံး ပြည့်အောင် ရိုက်ပါ','err');$('n1').focus();return}
+  if(staged.length>=100){toast('၁၀၀ စောင်အထိသာ ထည့်နိုင်သည်','err');return}
+  staged.push([$('l1').value,n]);$('n1').value='';pv();$('n1').focus();
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(+b.dataset.m)});
+$('n1').addEventListener('input',()=>{onlyDig($('n1'));fixCount();pv()});
+$('z0').addEventListener('change',()=>{fixCount();pv()});
+$('n1').addEventListener('keydown',e=>{if(e.key==='Enter'&&mode===3){e.preventDefault();addOne()}});
+$('l1').addEventListener('change',()=>{fixCount();pv()});
+$('count').addEventListener('input',()=>{onlyDig($('count'));pv()});
+$('count').addEventListener('blur',()=>{fixCount();pv()});
+$('cm').addEventListener('click',()=>{$('count').value=getCount()-1;fixCount();pv()});
+$('cp').addEventListener('click',()=>{$('count').value=getCount()+1;fixCount();pv()});
+$('cmaxb').addEventListener('click',()=>{$('count').value=maxCount();fixCount();pv()});
+$('add').addEventListener('click',addOne);
+$('pv').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){staged.splice(+b.dataset.x,1);pv()}});
+$('phone').addEventListener('input',()=>{$('phone').value=dig($('phone').value)});
+$('round').addEventListener('input',()=>{$('round').value=dig($('round').value)});
+
+$('save').addEventListener('click',()=>{
+  const o=calc();
+  if(!o.length){toast('ဂဏန်း ၆ လုံး ပြည့်အောင် ရိုက်ပါ','err');$('n1').focus();return}
+  const round=$('round').value.trim(),name=$('name').value.trim(),phone=$('phone').value.trim();
+  const ts=o.map(x=>x[0]+' '+x[1]);
+  const dup=ts.filter(t=>recs.some(r=>r.t===t&&r.round===round));
+  if(dup.length&&!confirm(dup.slice(0,5).join(', ')+(dup.length>5?' ...':'')+' ('+dup.length+' စောင်) ကို ဤကြိမ်တွင် ရောင်းပြီးသား မှတ်ထားပြီး ဖြစ်သည်။ ထပ်မှတ်မလား?'))return;
+  const sale=Date.now(),dt=new Date(),pd=n=>String(n).padStart(2,'0');
+  const date=pd(dt.getDate())+'/'+pd(dt.getMonth()+1)+'/'+dt.getFullYear();
+  ts.forEach((t,i)=>recs.push({id:sale+i,sale,t,name,phone,round,date}));
+  save();
+  try{localStorage.setItem('lottery_last',JSON.stringify({round,l1:$('l1').value}))}catch(e){}
+  staged=[];$('n1').value='';$('name').value='';$('phone').value='';
+  pv();render();toast('✓ သိမ်းပြီးပါပြီ — '+ts.length+' စောင် · '+date,'ok');
+  $('name').focus();
+});
+
+function rounds(){return [...new Set(recs.map(r=>r.round))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))}
+function fillRounds(){
+  const rs=rounds();
+  const mk=(first)=>`<option value="*">${first}</option>`+rs.map(r=>`<option value="${esc(r)}">${r?'ကြိမ် '+esc(r):'ကြိမ်မမှတ်'}</option>`).join('');
+  const f=$('fr').value||'*',x=$('xr').value||'*';
+  $('fr').innerHTML=mk('ကြိမ်အားလုံး');$('xr').innerHTML=mk('ကြိမ်အားလုံး');
+  $('fr').value=rs.includes(f)?f:'*';$('xr').value=rs.includes(x)?x:'*';
+}
+const openS=new Set(),closedD=new Set();
+function todayStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
+function card(g){
+  const h=g[0],LIM=12,open=openS.has(String(h.sale)),vis=open?g:g.slice(0,LIM);
+  const chips=vis.map(r=>{const [a,n]=r.t.split(' ');return tkHTML(a,n)}).join('');
+  const more=g.length>LIM?`<button type="button" class="more" data-more="${h.sale}">${open?'လျှော့ပြမည်':'နောက်ထပ် '+(g.length-LIM)+' စောင် ကြည့်မည်'}</button>`:'';
+  const ph=h.phone?`<a href="tel:${esc(h.phone)}">${esc(h.phone)}</a>`:'<span>ဖုန်းမရှိ</span>';
+  return `<article class="sale"><div class="top"><span class="dt">${esc(h.date||'ရက်စွဲမရှိ')}</span><span class="cn"><b>${g.length}</b>စောင်</span></div><div class="nm${h.name?'':' no'}">${esc(h.name||'အမည်မရှိ')}</div><div class="meta">${ph}<span>ကြိမ် ${esc(h.round||'—')}</span></div><div class="perf"></div><div class="tks">${chips}</div>${more}<div class="act"><button type="button" class="del" data-s="${h.sale}">ဖျက်မည်</button></div></article>`;
+}
+function render(){
+  fillRounds();
+  $('bd').textContent=recs.length;
+  const groups=new Map();
+  recs.forEach(r=>{if(!groups.has(r.sale))groups.set(r.sale,[]);groups.get(r.sale).push(r)});
+  const T=todayStr();
+  $('s1').textContent=recs.filter(r=>r.date===T).length;
+  $('s2').textContent=recs.length;
+  $('s3').textContent=groups.size;
+  const q=$('q').value.trim().toLowerCase(),f=$('fr').value;
+  const list=[...groups.values()].sort((a,b)=>b[0].sale-a[0].sale).filter(g=>{
+    if(f!=='*'&&g[0].round!==f)return false;
+    return !q||g.some(r=>(r.t+' '+r.name+' '+r.phone+' '+(r.date||'')).toLowerCase().includes(q));
+  });
+  const days=[];
+  list.forEach(g=>{const d=g[0].date||'ရက်စွဲမရှိ';let l=days[days.length-1];if(!l||l.d!==d){l={d,gs:[]};days.push(l)}l.gs.push(g)});
+  let shown=0,html='';
+  days.forEach(x=>{
+    const tk=x.gs.reduce((a,g)=>a+g.length,0);shown+=tk;
+    const shut=!q&&closedD.has(x.d);
+    html+=`<div class="dh" role="button" tabindex="0" data-d="${esc(x.d)}" aria-expanded="${!shut}"><span>${shut?'▸':'▾'} ${esc(x.d)}</span><small>${x.gs.length} ဦး · ${tk} စောင်</small></div>`+(shut?'':x.gs.map(card).join(''));
+  });
+  $('cnt').textContent=`စုစုပေါင်း ${recs.length} စောင် · ပြသနေသည် ${shown} စောင်`;
+  $('list').innerHTML=html||'<div class="empty">မှတ်တမ်း မရှိသေးပါ။<br>"ရောင်းမည်" tab မှာ ထီအရောင်း ထည့်ပါ။</div>';
+}
+$('q').addEventListener('input',render);
+$('fr').addEventListener('change',render);
+$('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-d]')){e.preventDefault();e.target.click()}});
+$('list').addEventListener('click',e=>{
+  const dh=e.target.closest('[data-d]');
+  if(dh){const k=dh.dataset.d;closedD.has(k)?closedD.delete(k):closedD.add(k);render();return}
+  const m=e.target.closest('[data-more]');
+  if(m){const k=m.dataset.more;openS.has(k)?openS.delete(k):openS.add(k);render();return}
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const g=recs.filter(x=>String(x.sale)===b.dataset.s);
+  if(g.length&&confirm((g[0].name||'အမည်မရှိ')+' ၏ ထီ '+g.length+' စောင်လုံး ဖျက်မလား?')){recs=recs.filter(x=>String(x.sale)!==b.dataset.s);save();render()}
+});
+$('clr').addEventListener('click',()=>{
+  if(recs.length&&confirm('မှတ်တမ်းအားလုံး ဖျက်မလား? ပြန်ယူ၍ မရပါ။ (အရင် Excel ထုတ်ထားပါ)')){recs=[];save();render()}
+});
+$('p2').addEventListener('click',()=>document.querySelectorAll('.col').forEach(c=>c.checked=(c.value==='no'||c.value==='t')));
+$('p5').addEventListener('click',()=>document.querySelectorAll('.col').forEach(c=>c.checked=true));
+
+/* ---- minimal xlsx writer (zip, stored) ---- */
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const n=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(h.buffer),n,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),n);
+    off+=30+n.length+d.length;
+  }
+  let cs=0;cd.forEach(x=>cs+=x.length);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xesc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function buildXlsx(head,rows,widths){
+  const L=i=>String.fromCharCode(65+i);
+  let sd='<row r="1">'+head.map((h,i)=>`<c r="${L(i)}1" t="inlineStr" s="1"><is><t>${xesc(h)}</t></is></c>`).join('')+'</row>';
+  rows.forEach((r,ri)=>{
+    sd+=`<row r="${ri+2}">`+r.map((v,i)=>typeof v==='number'
+      ?`<c r="${L(i)}${ri+2}"><v>${v}</v></c>`
+      :`<c r="${L(i)}${ri+2}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`).join('')+'</row>';
+  });
+  const cols='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const RN='http://schemas.openxmlformats.org/package/2006/relationships';
+  const RD='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zip([
+    {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:X+`<Relationships xmlns="${RN}"><Relationship Id="rId1" Type="${RD}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:X+`<workbook xmlns="${NS}" xmlns:r="${RD}"><sheets><sheet name="ထီရောင်း" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:X+`<Relationships xmlns="${RN}"><Relationship Id="rId1" Type="${RD}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RD}/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:X+`<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Myanmar Text"/></font><font><b/><sz val="11"/><name val="Myanmar Text"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`},
+    {name:'xl/worksheets/sheet1.xml',data:X+`<worksheet xmlns="${NS}">${cols}<sheetData>${sd}</sheetData></worksheet>`}
+  ]);
+}
+const COLS={no:['စဉ်',8],t:['ထီလက်မှတ်',18],name:['အမည်',26],phone:['ဖုန်းနံပါတ်',18],round:['ကြိမ်မြောက်',14],date:['ရက်စွဲ',14]};
+$('exp').addEventListener('click',()=>{
+  if(!vipOk()){
+    const r=parseKey(vkey);
+    toast(vkey&&r.expired?'Key သက်တမ်းကုန်ပါပြီ — Key အသစ် ထည့်ပါ':'Excel ထုတ်ရန် VIP Access Key လိုအပ်သည်','err');
+    $('vkey').focus();return;
+  }
+  const keys=[...document.querySelectorAll('.col:checked')].map(c=>c.value);
+  if(!keys.length){toast('ကော်လံ အနည်းဆုံး တစ်ခု ရွေးပါ','err');return}
+  const x=$('xr').value,rs=recs.filter(r=>x==='*'||r.round===x);
+  if(!rs.length){toast('ထုတ်ရန် မှတ်တမ်း မရှိပါ','err');return}
+  const rows=rs.map((r,i)=>keys.map(k=>k==='no'?i+1:r[k]||''));
+  const blob=buildXlsx(keys.map(k=>COLS[k][0]),rows,keys.map(k=>COLS[k][1]));
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const fn=`lottery_sales_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.xlsx`;
+  if(window.Android&&Android.saveFile){
+    const fr=new FileReader();
+    fr.onload=()=>Android.saveFile(fn,String(fr.result).split(',')[1]);
+    fr.readAsDataURL(blob);
+  }else{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fn;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  toast(`✓ ${rs.length} စောင် ထုတ်ပြီးပါပြီ`,'ok');
+});
+
+function sha256(s){
+  const rr=(v,a)=>(v>>>a)|(v<<(32-a));
+  const K=[],H0=[];
+  for(let c=2,n=0;n<64;c++){let p=1;for(let i=2;i*i<=c;i++)if(c%i===0){p=0;break}if(p){if(n<8)H0[n]=Math.pow(c,.5)*4294967296|0;K[n++]=Math.pow(c,1/3)*4294967296|0}}
+  const bl=s.length*8;s+='\x80';while(s.length%64!==56)s+='\0';
+  const w=[];for(let i=0;i<s.length;i++)w[i>>2]|=s.charCodeAt(i)<<((3-i%4)*8);
+  w.push(Math.floor(bl/4294967296),bl|0);
+  const H=H0.slice();
+  for(let j=0;j<w.length;j+=16){
+    const W=w.slice(j,j+16);
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+W[i-7]+(rr(b,17)^rr(b,19)^(b>>>10)))|0}
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0;
+      const t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    [a,b,c,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0);
+  }
+  return H.map(v=>('00000000'+(v>>>0).toString(16)).slice(-8)).join('');
+}
+const VSECRET='541e33a3ead03d407839f13e';
+function keySig(id,exp){return sha256(VSECRET+'|'+id+'|'+exp).slice(0,8).toUpperCase()}
+let vkey='';
+try{vkey=localStorage.getItem('lottery_vkey')||''}catch(e){}
+function ymd(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function parseKey(k){
+  const m=String(k).trim().toUpperCase().replace(/\s/g,'').match(/^([A-Z0-9]{3,10})-(\d{8})-([0-9A-F]{8})$/);
+  if(!m)return{ok:false,msg:'Key ပုံစံ မမှန်ပါ'};
+  if(keySig(m[1],m[2])!==m[3])return{ok:false,msg:'Access Key မမှန်ပါ'};
+  if(+m[2]<ymd())return{ok:false,expired:true,exp:m[2],msg:'Key သက်တမ်းကုန်သွားပါပြီ'};
+  return{ok:true,exp:m[2],key:m[0]};
+}
+function fmtExp(e){return e==='99991231'?'အကန့်အသတ်မရှိ':e.slice(6)+'/'+e.slice(4,6)+'/'+e.slice(0,4)}
+function vipOk(){return parseKey(vkey).ok}
+function updateVip(){
+  const r=parseKey(vkey);
+  $('vtag').classList.toggle('hide',!r.ok);
+  $('vlock').classList.toggle('hide',r.ok);
+  $('vok').classList.toggle('hide',!r.ok);
+  $('vst').textContent=r.ok?'ဖွင့်ထားသည်':(r.expired?'သက်တမ်းကုန်':'လော့ခ်ချထားသည်');
+  $('vst').classList.toggle('on',r.ok);
+  if(r.ok)$('vinfo').textContent='VIP ဖွင့်ထားပြီး — သက်တမ်း '+fmtExp(r.exp);
+  $('exp').textContent=r.ok?'Excel (.xlsx) ထုတ်မည်':'Excel (.xlsx) ထုတ်မည် — VIP လိုအပ်သည်';
+}
+$('vgo').addEventListener('click',()=>{
+  const r=parseKey($('vkey').value);
+  if(!r.ok){toast(r.msg,'err');return}
+  vkey=r.key;try{localStorage.setItem('lottery_vkey',vkey)}catch(e){}
+  $('vkey').value='';updateVip();toast('✓ VIP ဖွင့်ပြီးပါပြီ','ok');
+});
+$('vkey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('vgo').click()}});
+$('vout').addEventListener('click',()=>{if(confirm('Access Key ကို ဖယ်မလား?')){vkey='';try{localStorage.removeItem('lottery_vkey')}catch(e){}updateVip()}});
+function aboutOpen(o){$('about').classList.toggle('hide',!o);(o?$('aboutx'):$('logo')).focus()}
+$('logo').addEventListener('click',()=>aboutOpen(true));
+$('aboutx').addEventListener('click',()=>aboutOpen(false));
+$('about').addEventListener('click',e=>{if(e.target===$('about'))aboutOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('about').classList.contains('hide'))aboutOpen(false)});
+function tab(n){
+  $('pg1').classList.toggle('hide',n!==1);$('pg2').classList.toggle('hide',n!==2);
+  $('tb1').setAttribute('aria-selected',n===1);$('tb2').setAttribute('aria-selected',n===2);
+  if(n===2)render();window.scrollTo(0,0);
+}
+$('tb1').addEventListener('click',()=>tab(1));
+$('tb2').addEventListener('click',()=>tab(2));
+/* ---- ပေါက်/မပေါက် စစ်ရန် (draw-N.json နှင့် တိုက်စစ်) ---- */
+const wkey=s=>dig(s).replace(/[\s\-\/.]/g,'').toUpperCase();
+const wamt=p=>{const s=dig(p).replace(/,/g,''),n=+((s.match(/\d+(\.\d+)?/)||[0])[0]);return n*(s.includes('သိန်း')?1e5:s.includes('သောင်း')?1e4:1)};
+const WORKER='https://lottery-api.phyokywelthein.workers.dev'; // <-- သင့် Worker URL ကို ဤနေရာတွင် ထည့်ပါ
+const wurl=p=>WORKER.replace(/\/+$/,'')+p;
+function devId(){
+  let d='';try{d=localStorage.getItem('lottery_dev')||''}catch(e){}
+  if(!/^[a-f0-9]{32}$/.test(d)){
+    d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    try{localStorage.setItem('lottery_dev',d)}catch(e){}
+  }
+  return d;
+}
+async function loadDraw(d){
+  const r=await fetch(wurl('/draw?n='+encodeURIComponent(d)),{headers:{'X-Key':wk.toUpperCase().replace(/[^A-Z0-9]/g,''),'X-Device':devId()},cache:'no-store'});
+  if(!r.ok)throw new Error(d);
+  const idx=new Map();
+  (await r.json()).items.forEach(x=>{const k=wkey(x[0]);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(x[1])});
+  return idx;
+}
+function wfind(k,idx){
+  const out=[];if(!/^[က-အ]\d/.test(k))return out;
+  for(let n=2;n<=k.length;n++){const m=idx.get(k.slice(0,n));if(m)m.forEach(p=>out.push(p))}
+  return out.sort((a,b)=>wamt(b)-wamt(a));
+}
+function wshow(hits,n,miss){
+  let h='';
+  if(n)h+=`<div class="wsum">${n} စောင် စစ်ပြီး — ပေါက် ${hits.length} စောင်</div>`;
+  if(miss.length)h+=`<p class="wn">ကြိမ် ${miss.map(esc).join(', ')} ၏ ရလဒ်ဖိုင် (draw-N.json) မတွေ့ပါ။ ရလဒ် မတင်ရသေးခြင်း၊ သို့မဟုတ် အင်တာနက် ချိတ်ဆက်မှု မရှိခြင်း ဖြစ်နိုင်ပါသည်။</p>`;
+  if(n&&!hits.length)h+='<p class="wn">ရောင်းထားသော ထီများ မပေါက်ပါ။</p>';
+  h+=hits.map(({r,m})=>{const [a,x]=r.t.split(' ');
+    const ph=r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:'<span class="wm">ဖုန်းမရှိ</span>';
+    return `<div class="win"><div class="wh"><b>${esc(r.name||'အမည်မရှိ')}</b>${ph}</div><div class="wp">${tkHTML(a,x)}<span class="wm">ကြိမ် ${esc(r.round)}</span></div><div class="wp">${m.map(p=>`<i>${esc(p)}</i>`).join('')}</div></div>`}).join('');
+  if(h)h='<button type="button" class="btn ghost w" id="wclr" style="margin-top:12px">ရလဒ် ရှင်းမည်</button>'+h;
+  $('wres').innerHTML=h;
+}
+$('wres').addEventListener('click',e=>{if(e.target.closest('#wclr')){$('wres').innerHTML='';toast('ရလဒ် ရှင်းပြီးပါပြီ','ok')}});
+/* ---- Key lock (Worker ဖြင့် Key + Device စစ်) ---- */
+const WKS='lottery_wkey';
+let wk='';try{wk=localStorage.getItem(WKS)||''}catch(e){}
+async function wverify(k){
+  k=String(k).toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==16)return 'bad';
+  const r=await fetch(wurl('/verify'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,device:devId()}),cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok)return 'ok';
+  if(j.err==='exp'||j.err==='device'||j.err==='bad')return j.err;
+  throw new Error('server');
+}
+function updateW(){$('wlock').classList.toggle('hide',!!wk);$('wopen').classList.toggle('hide',!wk)}
+const wdrop=()=>{wk='';try{localStorage.removeItem(WKS)}catch(e){}updateW()};
+$('wgo').addEventListener('click',async()=>{
+  const v=$('wkey').value.trim();if(!v){$('wkey').focus();return}
+  if(!(window.crypto&&crypto.subtle)){toast('ဤ link တွင် Key စစ်၍မရပါ (https လိုသည်)','err');return}
+  const b=$('wgo');b.disabled=true;
+  try{
+    const r=await wverify(v);
+    if(r==='ok'){wk=v;try{localStorage.setItem(WKS,wk)}catch(e){}$('wkey').value='';updateW();toast('✓ ဖွင့်ပြီးပါပြီ','ok')}
+    else toast(r==='exp'?'Key သက်တမ်းကုန်ပါပြီ':r==='device'?'ဤ Key ကို တခြား Device တွင် သုံးထားပြီးသား ဖြစ်သည် - ဆိုင်ရှင်ကို Reset တောင်းပါ':'Key မမှန်ပါ','err');
+  }catch(e){toast('Server သို့ ချိတ်၍မရပါ - အင်တာနက် စစ်ပါ','err')}
+  b.disabled=false;
+});
+$('wkey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('wgo').click()}});
+$('wout').addEventListener('click',()=>{if(confirm('Key ကို ဖယ်မလား?'))wdrop()});
+async function wgate(){
+  if(!wk){updateW();return false}
+  try{
+    const r=await wverify(wk);
+    if(r==='ok')return true;
+    wdrop();toast(r==='exp'?'Key သက်တမ်းကုန်ပါပြီ - Key အသစ် ထည့်ပါ':r==='device'?'ဤ Key ကို တခြား Device တွင် သုံးထားပြီးသား - ဆိုင်ရှင်ကို Reset တောင်းပါ':'Key ပိတ်ထားပါသည် - ဆိုင်ရှင်ထံ မေးပါ','err');
+  }catch(e){toast('Key စစ်၍မရပါ - အင်တာနက် စစ်ပါ','err')}
+  return false;
+}
+updateW();
+
+$('wchk').addEventListener('click',async()=>{
+  if(!await wgate())return;
+  const f=$('fr').value,rs=(f==='*'?rounds():[f]).filter(Boolean);
+  if(!rs.length){toast('ကြိမ်မြောက် မှတ်ထားသော မှတ်တမ်း မရှိပါ','err');return}
+  const b=$('wchk'),lab=b.textContent;b.disabled=true;b.textContent='စစ်ဆေးနေသည်...';
+  const hits=[],miss=[];let n=0;
+  for(const rd of rs){
+    let idx;try{idx=await loadDraw(rd)}catch(e){miss.push(rd);continue}
+    recs.filter(r=>r.round===rd).forEach(r=>{n++;const m=wfind(wkey(r.t),idx);if(m.length)hits.push({r,m})});
+  }
+  b.disabled=false;b.textContent=lab;
+  hits.sort((a,b)=>wamt(b.m[0])-wamt(a.m[0]));
+  wshow(hits,n,miss);
+});
+
+updateVip();render();setMode(1);
+</script>
+</body>
+</html>
